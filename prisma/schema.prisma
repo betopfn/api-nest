@@ -1,0 +1,50 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum TransactionType {
+  INCOME  // Entrada / Receita
+  EXPENSE // Saída / Despesa
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  password     String        // Lembrar de salvar a senha criptografada (ex: bcrypt)
+  createdAt    DateTime      @default(now()) // Cria a com a dara atual
+  updatedAt    DateTime      @updatedAt
+
+  // Um usuário pode ter várias transações
+  transactions Transaction[] 
+
+  @@map("users")
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  title       String
+  amount      Float     // TODO: Mudar para Decimal(10,2) ao migrar para o Postgres
+  type        TransactionType 
+  category    String?         // Coloquei para organização, mas é opcional
+  date        DateTime        @default(now()) // Data em que a transação ocorreu
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  // Chave Estrangeira (Relação com User)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
